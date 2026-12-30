@@ -1,5 +1,24 @@
 # Entwicklungsauftrag 2 · NullMoth – VideoToolbox mit FFmpeg auf der RTX 5080
 
+## 084 · NVENC auf GB203
+
+Tahoe 25G450, RTX 5080, Custom 3.4.1, Build d987d81e, Tag custom-accepted/3.4.1-084. Der 32. Pflichtpatch `NM-NVENC-USERD-READBACK` liest in beiden geprüften Encoderbibliotheken GPPut nach der Speicherbarriere vor der GPU-Benachrichtigung zurück. Der Build prüft Eingangsdateien, Instruktionsfolge, signierte Ergebnisse und die Releaseentscheidung. Neue Anbieterstände benötigen eine erneute Prüfung. 30 Hosttests bestanden, 98 Paketdateien verifiziert. Nur das signierte NVMTLDriver-Bundle wurde atomar ersetzt. Rückweg über das vollständige geprüfte Bundle 083. Kexts, EFI, BUG-001 und die HEVC-Decoderkorrektur bleiben erhalten.
+
+| Probe | AVC | HEVC |
+|---|---|---|
+| Originalanbieter, bewegtes 720p-Testbild, 30 fps | Timeout nach 1.091 Bildern | Timeout nach 384 Bildern |
+| Gleicher Vergleichsclient mit korrigierten Anbietern | 4.500/4.500 | 4.500/4.500 |
+| Installiert, privater FFmpeg-9.0.2-Client, Hardwarepflicht, 720p, Exit 0 | 4.500, min. SSIM 0,998270 | 4.500, min. SSIM 0,998351 |
+| Privater Client, 720p und UHD, Hardwarewert 1, Sitzungsabfrage 0, Exit 0 | je 8/8 | je 8/8 |
+| Striktes hwdownload nach NV12, Hardwarewert 1, Exit 0 | IDR roh und MP4 identisch, 300/300 mit Referenzbildern | 5/5 |
+| Standard-FFmpeg 9.0.2, libavcodec 63.1.102, Kaltstart 720p | Create −12908, Exit 187 | Create −12908, Exit 187 |
+
+Die fertigen Testdateien wurden vollständig dekodiert und auf Bildinhalt und Zeitstempel geprüft. Die Abnahme gilt für die NVENC-Übermittlung. Keine erneute System-, Player-, Wake- oder Dualboot-Abnahme.
+
+**Registrierung.** Der Konstruktor in NVMTLDevice.m ist auf Decoderdienste begrenzt. Die Encoderregistrierung erfolgt bei Geräteinitialisierung. Beim beobachteten kalten AVC-Aufruf war das Plugin vor dem Fehler nicht geladen. Der HEVC-Lauf zeigte NVRM-Ausgaben, die keine erfolgreiche Codec-Registrierung belegen. Eine vorgezogene Encoderliste im privaten Client genügte zur Initialisierung. Dieser Befund belegt keine allgemeine Lösung innerhalb des Plugins.
+
+**Zweite Instanz.** Mit und ohne InstanceLimit 1 lieferte die separate Anbieterabfrage vor und nach Sitzungsbelegung 65 AVC- bzw. 64 HEVC-Schlüssel, während der Sitzung −12908. Der private Client nutzt bei Hardwarepflicht und bestätigter Anbieter-ID com.nvmtl.videoencoder.avc.nvenc bzw. com.nvmtl.videoencoder.hevc.nvenc direkt VTSessionCopySupportedPropertyDictionary und prüft AverageBitRate. Beide Codecs lieferten bei avcodec_open2 zuerst 0, parallel −542398533 (VT −12908), danach 5/5 Pakete aus der ersten Sitzung und nach Freigabe erneut 0 und 5/5. Die Sperre bleibt aktiv. Für HEVC-Decode fordert der Client Hardware explizit an. Die Standardinstallation bleibt unverändert. Eine vollständige Standardanbindung ist offen.
+
 ## 083 · HEVC-Timeout korrigiert und installiert · 30.12.2026
 
 **RTX 5080, Tahoe 25G450, Custom 3.4.1.** Der neue Pflichtpatch `NM-HEVC-USERD-READBACK` liest den aktualisierten GPPut-Wert vor der GPU-Benachrichtigung zurück. Das signierte NVMTLDriver-Bundle wurde atomar ersetzt. Keine Änderung an Kexts, Startsammlung, EFI oder Standard-FFmpeg.

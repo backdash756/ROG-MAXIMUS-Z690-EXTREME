@@ -1,5 +1,15 @@
 # Entwicklungsauftrag 2 · NullMoth – VideoToolbox mit FFmpeg auf der RTX 5080
 
+## 083 · HEVC-Timeout korrigiert und installiert · 30.12.2026
+
+**RTX 5080, Tahoe 25G450, Custom 3.4.1.** Der neue Pflichtpatch `NM-HEVC-USERD-READBACK` liest den aktualisierten GPPut-Wert vor der GPU-Benachrichtigung zurück. Das signierte NVMTLDriver-Bundle wurde atomar ersetzt. Keine Änderung an Kexts, Startsammlung, EFI oder Standard-FFmpeg.
+
+Im direkten Vergleich brach der ursprüngliche HEVC-Decoder nach 1.377 Bildern mit Timeout ab. Der korrigierte Decoder lieferte 9.000/9.000 Bilder ohne Begrenzung der Zuführrate. Nach Installation über die reguläre Anbieterwahl im strikten Testclient erneut 9.000/9.000 Bilder in 720p und 8/8 in UHD. Hardwarewert 1 und bitgleiche NV12-Referenzen. Die Langprobe wiederholt den bewegten 900-Bild-Stream zehnmal. Metal-Blit und natives AVC bestanden. Keine erneute Vollabnahme der übrigen Plattformfunktionen.
+
+**Standard-FFmpeg bleibt offen.** Die Geräteoption videotoolbox initialisiert beim kalten AVC-Encoding das Plugin nicht rechtzeitig. Die vorgezogene Encoderliste ermöglicht die erste Sitzung, aber die separate Eigenschaftssuche versucht eine zweite Sitzung zu öffnen. Beide Anbieter lehnen die bereits belegte Engine ab. Standard-HEVC liefert 5/5 Bilder ohne positiven Hardwarebeleg.
+
+[NullMoth-Abnahme 083 und Rückweg](https://github.com/backdash756/nvidia-macos-driver/blob/custom-accepted/3.4.1-083/custom/regression.md#083--hevc-auf-gb203) · [31 Pflichtpatches](https://github.com/backdash756/nvidia-macos-driver/blob/custom-accepted/3.4.1-083/custom/patches.json) · 29 Hosttests und 98 Paketdateien geprüft.
+
 ## 082 · Hardwarebefund vom 30.12.2026
 
 **Standard-FFmpeg bleibt offen.** Getestet auf RTX 5080 GB203, Tahoe 25G450, NullMoth Custom 3.4.1, FFmpeg 9.0.2 und libavcodec 63.1.102. Kein Treibertausch, keine Änderung an EFI oder Startsammlung.
